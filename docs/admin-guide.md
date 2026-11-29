@@ -15,7 +15,7 @@
 | Velocity | ギルドと個別メッセージのコマンドを登録し、ギルドの更新やオンラインプレイヤーへの配信を処理します。LuckPerms は任意依存で、チャットの接頭辞・接尾辞などに使います。 |
 | Spigot | バックエンドに通常チャットを転送する構成で、ギルドチャットへの切替を処理し、Redis 経由で発言を渡します。ViaVersion を使ってクライアントのプロトコルを判定します。 |
 
-Redis Pub/Sub ではギルドチャット、個別メッセージ、招待・参加などのイベントを交換します。SQL データベースにはギルド、メンバー、プレイヤー設定などを保存します。通常チャットの転送可否は Spigot から Velocity へのプラグインメッセージで通知されます。Minecraft 1.19.1 以降の通常チャット切替を使うバックエンドには Spigot 版を導入してください。
+Redis の Pub/Sub（発行されたメッセージを購読中のプラグインへ配信する仕組み）ではギルドチャット、個別メッセージ、招待・参加などのイベントを交換します。SQL データベースにはギルド、メンバー、プレイヤー設定などを保存します。通常チャットの転送可否は Spigot から Velocity へのプラグインメッセージで通知されます。Minecraft 1.19.1 以降の通常チャット切替を使うバックエンドには Spigot 版を導入してください。
 
 ## 設定キーと既定値
 
@@ -34,7 +34,7 @@ Redis Pub/Sub ではギルドチャット、個別メッセージ、招待・参
 | `database.username`、`database.password` | 両方 | どちらも `interchat`。DB の認証情報。省略時は未指定 |
 | `database.properties` | 両方 | 下記の JDBC 接続プロパティ。省略時は空 |
 | `database.guildChatDiscordName` | Velocity | `guildchatdiscord`。省略時も同じ。Discord 連携コマンドが同じ接続上のこのデータベースの `users` テーブルを操作 |
-| `no-workers` | Velocity | `false`。省略時も同じ。LuckPerms が利用可能な場合、`false` で Azisaba Network の外部サービスから追加の接頭辞・接尾辞を取得。`true` で外部取得を無効化 |
+| `no-workers` | 両方 | Velocity の同梱値は `false`。Spigot の同梱ファイルには項目がなく、両方とも省略時は `false`。LuckPerms が利用可能な場合、`false` で Azisaba Network の外部サービスから追加の接頭辞・接尾辞を取得。`true` で外部取得を無効化 |
 | `server-alias` | Velocity | チャットに表示するサーバー名の対応表。同梱設定は `liferesource`、`lifepve`、`lifepve1`、`lifepve2`、`lifepve3`、`lifeevent`、`lifetravel`、`lifeafk` を `life` と表示。省略時は空 |
 
 両方の設定ファイルに同梱される `database.properties` の内容です。`socketTimeout` の単位はミリ秒です。
@@ -58,20 +58,20 @@ Discord 連携を利用する場合は、連携側で用意した `users` テー
 
 ## 管理コマンド
 
-`/guildadmin` 系には `interchat.guildadmin` が必要です。`/guildadmin guild` 以下には `interchat.guildadmin.guild` も必要です。追加権限は表に記載しています。ギルド内のロールによる管理権限は [プレイヤー向けコマンド一覧](player-guide.md#コマンド一覧) を参照してください。
+`/guildadmin` 系には `interchat.guildadmin` が必要です。`/guildadmin guild` 以下には `interchat.guildadmin.guild` も必要です。操作ごとの追加権限は、表の `user-data` と `clear-cache` には `interchat.guildadmin.` を、それ以外の記載がある操作には `interchat.guildadmin.guild.` を付けたものです。ギルド内のロールによる管理権限は [プレイヤー向けコマンド一覧](player-guide.md#コマンド一覧) を参照してください。
 
-| 構文 | 追加権限 | 動作 |
+| 構文 | 追加権限の末尾 | 動作 |
 | --- | --- | --- |
-| `/guildadmin user-data` | `interchat.guildadmin.user-data` | 実行したプレイヤー自身のユーザーデータを表示 |
-| `/guildadmin clear-cache` | `interchat.guildadmin.clear-cache` | Velocity 側のキャッシュをクリア |
+| `/guildadmin user-data` | `user-data` | 実行したプレイヤー自身のユーザーデータを表示 |
+| `/guildadmin clear-cache` | `clear-cache` | Velocity 側のキャッシュをクリア |
 | `/guildadmin guild <ギルド> info` | なし | ギルド情報を表示。プレイヤーから実行し、所属外の参照には `interchat.info_any_guild` が必要 |
 | `/guildadmin guild <ギルド> log [ページ]` | なし | 操作ログを表示。プレイヤーから実行し、省略または0で最終ページ |
-| `/guildadmin guild <ギルド> role <UUID> <ロール>` | `interchat.guildadmin.guild.role` | ロールを設定 |
-| `/guildadmin guild <ギルド> rename <名前>` | `interchat.guildadmin.guild.rename` | ギルド名を変更 |
-| `/guildadmin guild <ギルド> capacity <定員>` | `interchat.guildadmin.guild.capacity` | 定員の設定値を変更。0以上の整数 |
-| `/guildadmin guild <ギルド> soft-delete` | `interchat.guildadmin.guild.soft-delete` | ギルドを論理削除 |
-| `/guildadmin guild <ギルド> restore` | `interchat.guildadmin.guild.restore` | 論理削除したギルドを復元 |
-| `/guildadmin guild <ギルド> hard-delete [確認ハッシュ]` | `interchat.guildadmin.guild.hard-delete` | ハッシュを省略して確認値を表示し、その値を指定して完全削除 |
+| `/guildadmin guild <ギルド> role <UUID> <ロール>` | `role` | ロールを設定 |
+| `/guildadmin guild <ギルド> rename <名前>` | `rename` | ギルド名を変更 |
+| `/guildadmin guild <ギルド> capacity <定員>` | `capacity` | 定員の設定値を変更。0以上の整数 |
+| `/guildadmin guild <ギルド> soft-delete` | `soft-delete` | ギルドのデータを残したまま利用できない状態にする |
+| `/guildadmin guild <ギルド> restore` | `restore` | 削除扱いにしたギルドを再び利用できる状態に戻す |
+| `/guildadmin guild <ギルド> hard-delete [確認ハッシュ]` | `hard-delete` | ハッシュを省略して確認値を表示し、その値を指定して完全削除 |
 
 たとえば `/guildadmin guild Sakura log` で Sakura の操作ログの最終ページを表示します。
 

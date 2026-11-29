@@ -21,38 +21,39 @@
 
 ## コマンド一覧
 
-以下は Velocity 上でプレイヤーが実行します。すべてに `interchat.guild` が必要です。「追加権限」の各値には `interchat.guild.` を付けます。たとえば `create` は `interchat.guild.create` です。`<…>` は必須、`[…]` は省略可能です。ロールの入力値は `owner`、`moderator`、`member` です。
+Velocity 上でプレイヤーが実行します。「必要権限」はギルド内で必要な最低限の役職です。「全員」はギルドへの所属を問わず使えます。各コマンドにはサーバー側の権限設定も適用されます。`<…>` は必須、`[…]` は省略可能です。ロールにはオーナーを `owner`、モデレーターを `moderator`、メンバーを `member` と入力します。
 
-| 構文・同じ操作を行うコマンド | 追加権限 | 条件と動作 |
-| --- | --- | --- |
-| `/guild create <名前>` | `create` | ギルドを作成 |
-| `/guild select <ギルド>`、`/gs <ギルド>` | `select` | 所属ギルドを選択 |
-| `/guild invite <プレイヤー>` | `invite` | 選択中のギルドのモデレーター以上 |
-| `/guild accept <ギルド>`、`/guild reject <ギルド>` | `accept`、`reject` | 自分宛ての招待を承認・拒否 |
-| `/guild toggleinvites`、`/guild dontinviteme` | `toggleinvites` | 招待の受け取りを切り替え。既定は受け取り可 |
-| `/guild open [trueまたはfalse]` | `open` と `open.to_public` または `open.to_private` | オーナーが公開設定を変更。省略時は反転 |
-| `/guild join <ギルド>` | `join` | 公開ギルドに参加 |
-| `/guild leave` | `leave` | 選択中のギルドから脱退。他のメンバーがいる場合、最後のオーナーには引き継ぎが必要 |
-| `/guild chat [本文]`、`/g [本文]` | `chat` | 選択中のギルドに送信。本文を省略すると通常チャットの宛先を切り替え |
-| `/guild <ギルド> [本文]` | 本文ありは `chat`、省略時は追加なし | 所属ギルドに送信。本文を省略すると通常チャットの宛先を切り替え |
-| `/gs <ギルド> <本文>` | `select` と `chat` | 指定した所属ギルドに送信 |
-| `/guild <1〜9> <ギルド>` | `select` | 所属ギルドをプリセットに登録 |
-| `/g1`〜`/g9` に `[本文]` を追加 | `chat` | 登録先に送信。本文を省略した場合は案内が表示される |
-| `/guild tell <プレイヤー> <本文>`、`/gtell <プレイヤー> <本文>` | `tell` | 個別メッセージ。`/gtell` 単独では選択中のギルドへの通常チャット切替を実行 |
-| `/guild block <プレイヤー>`、`/guild unblock <プレイヤー>`、`/guild block-list` | `block`、`unblock`、`block-list` | ブロック、解除、一覧表示 |
-| `/guild jp-on`、`/guild jp-off` | `jp-on`、`jp-off` | かな変換の有効化・無効化 |
-| `/guild hide-guild` | `hide-guild` | 選択中のギルドチャットの非表示を切り替え |
-| `/guild hideall [期間]` | `hideall` | すべてのギルドチャットを非表示。引数なしで30分と解除を切り替え |
-| `/guild info [ギルド]` | `info` | 選択中または指定したギルドの情報を表示。未所属のギルドの参照には `interchat.info_any_guild` が必要 |
-| `/guild log [ページ]` | `log` | 選択中のギルドの操作ログ。1ページ10件、省略時は最終ページ |
-| `/guild nick [名前]` | `nick` | 選択中のギルドで自分のニックネームを変更。省略または `off` で削除 |
-| `/guild force-nick <メンバー> [名前]` | `force-nick` | オーナーが他のメンバーのニックネームを変更。省略または `off` で削除 |
-| `/guild format <書式>` | `format` | モデレーター以上がチャット書式を変更。例 `/guild format [%gname] %username: %msg` |
-| `/guild role <メンバー> <ロール>` | `role` | オーナーがロールを変更。最後のオーナーは降格できない |
-| `/guild kick <メンバー> [理由]` | `kick` | モデレーター以上がメンバーを除名 |
-| `/guild ban <メンバー> [理由]`、`/guild ban-public <メンバー> [理由]` | `ban` | モデレーター以上がメンバーを除名し再参加を禁止。`ban-public` で理由を指定すると公開 |
-| `/guild unban <プレイヤー>`、`/guild pardon <プレイヤー>` | `unban` | モデレーター以上が再参加禁止を解除 |
-| `/guild delete` | `delete` | オーナーが選択中のギルドを論理削除 |
-| `/guild linkdiscord`、`/guild unlinkdiscord` | `linkdiscord`、`unlinkdiscord` | Discord 連携コードを発行（10分間有効）、または連携を解除。サーバー側の連携環境が必要 |
+| やりたいこと | 構文・別名 | 必要権限 | 条件と動作 |
+| --- | --- | --- | --- |
+| ギルドを作る | `/guild create <名前>` | 全員 | ギルドを作成 |
+| 操作するギルドを選ぶ | `/guild select <ギルド>`、`/gs <ギルド>` | メンバー | 所属ギルドを選択 |
+| プレイヤーを招待する | `/guild invite <プレイヤー>` | モデレーター | 選択中のギルドへの招待を送信。例 `/guild invite Alex` |
+| 招待を承認・拒否する | `/guild accept <ギルド>`、`/guild reject <ギルド>` | 全員 | 自分宛ての招待を承認・拒否 |
+| 招待の受け取りを切り替える | `/guild toggleinvites`、`/guild dontinviteme` | 全員 | 招待の受け取りを切り替え。既定は受け取り可 |
+| ギルドを公開・非公開にする | `/guild open [trueまたはfalse]` | オーナー | 省略時は公開と非公開を反転。公開・非公開の操作にはそれぞれサーバー側の許可が必要です |
+| 公開ギルドに参加する | `/guild join <ギルド>` | 全員 | 公開ギルドに参加 |
+| ギルドを抜ける | `/guild leave` | メンバー | 選択中のギルドから脱退。他のメンバーがいる場合、最後のオーナーには引き継ぎが必要。最後の1人が抜けるとギルドは削除扱いになります |
+| 選択中のギルドに発言する | `/guild chat [本文]`、`/g [本文]` | メンバー | 選択中のギルドに送信。本文を省略すると通常チャットの宛先を切り替え |
+| 宛先を指定して発言する | `/guild <ギルド> [本文]` | メンバー | 所属ギルドに送信。本文を省略すると通常チャットの宛先を切り替え |
+| 宛先を指定して発言する（短縮形） | `/gs <ギルド> <本文>` | メンバー | 指定した所属ギルドに送信 |
+| よく使うギルドを番号に登録する | `/guild <1〜9> <ギルド>` | メンバー | 所属ギルドをプリセットに登録 |
+| 番号を使って発言する | `/g1`〜`/g9` に `[本文]` を追加 | メンバー | 登録先に送信。本文を省略した場合は案内が表示される |
+| 個別メッセージを送る | `/guild tell <プレイヤー> <本文>`、`/gtell <プレイヤー> <本文>` | 全員 | 例 `/gtell Alex こんばんは` |
+| 通常チャットの宛先を切り替える（個別メッセージの短縮コマンドから） | `/gtell` | メンバー | 通常チャットの宛先を選択中のギルドに切り替え。同じギルドで再実行すると解除 |
+| ブロックする・解除する・一覧を見る | `/guild block <プレイヤー>`、`/guild unblock <プレイヤー>`、`/guild block-list` | 全員 | ブロック、解除、一覧表示 |
+| かな変換を切り替える | `/guild jp-on`、`/guild jp-off` | 全員 | かな変換の有効化・無効化 |
+| 選択中のギルドチャットを非表示にする | `/guild hide-guild` | メンバー | 選択中のギルドチャットの非表示を切り替え |
+| すべてのギルドチャットを非表示にする | `/guild hideall [期間]` | 全員 | 引数なしで30分の非表示と解除を切り替え。最大30日。例 `/guild hideall 1h30m`、解除は `/guild hideall off` |
+| ギルド情報を見る | `/guild info [ギルド]` | メンバー | 選択中または指定したギルドの情報を表示。未所属のギルドの参照には `interchat.info_any_guild` が必要 |
+| 操作ログを見る | `/guild log [ページ]` | メンバー | 選択中のギルドの操作ログ。1ページ10件、省略時は最終ページ |
+| 自分のニックネームを変える | `/guild nick [名前]` | メンバー | 選択中のギルドで自分のニックネームを変更。省略または `off` で削除 |
+| 他のメンバーのニックネームを変える | `/guild force-nick <メンバー> [名前]` | オーナー | オーナーが他のメンバーのニックネームを変更。省略または `off` で削除 |
+| チャットの書式を変える | `/guild format <書式>` | モデレーター | モデレーター以上がチャット書式を変更。例 `/guild format [%gname] %username: %msg` |
+| メンバーの役職を変える | `/guild role <メンバー> <ロール>` | オーナー | オーナーがロールを変更。最後のオーナーは降格できない |
+| メンバーを除名する | `/guild kick <メンバー> [理由]` | モデレーター | モデレーターが除名できる相手はメンバーまで。他のメンバーがいる場合、最後のオーナーは除名できません |
+| メンバーを除名して再参加を禁止する | `/guild ban <メンバー> [理由]`、`/guild ban-public <メンバー> [理由]` | モデレーター | 除名できる相手の条件は `/guild kick` と同じ。`ban-public` で理由を指定すると公開されます |
+| 再参加禁止を解除する | `/guild unban <プレイヤー>`、`/guild pardon <プレイヤー>` | モデレーター | モデレーター以上が再参加禁止を解除 |
+| ギルドを削除する | `/guild delete` | オーナー | 選択中のギルドを利用できない状態にします。ギルドのデータは残り、管理者が復元できます（[管理コマンド](admin-guide.md#管理コマンド)） |
+| Discord と連携する・解除する | `/guild linkdiscord`、`/guild unlinkdiscord` | 全員 | Discord 連携コードを発行（10分間有効）、または連携を解除。サーバー側の連携環境が必要 |
 
 確認した実装と表示名は [Velocity のコマンド登録](../velocity/src/main/java/net/azisaba/interchat/velocity/VelocityPlugin.java)、[ギルドコマンド](../velocity/src/main/java/net/azisaba/interchat/velocity/command/GuildCommand.java)、[日本語メッセージ定義](../api/src/main/resources/messages_ja.yml) を参照してください。

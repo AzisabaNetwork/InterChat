@@ -3,10 +3,6 @@ name: CodeWiki
 on:
   push:
   workflow_dispatch:
-    inputs:
-      output_dir:
-        description: Documentation directory relative to the repository root
-        type: string
 
 permissions:
   contents: write
@@ -26,10 +22,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: acrylic-style/codewiki@128cc131cc1e0f4a161efa588b2e310514aedde3
+      - uses: acrylic-style/codewiki@f2411b4330a2fa328937a469ec91c6f91110b3f1
         with:
           api_key: ${{ secrets.OPENAI_API_KEY }}
           model: gpt-6.2-sol
+          publish_target: wiki
           github_token: ${{ github.token }}
-          output_dir: ${{ inputs.output_dir || vars.CODEWIKI_OUTPUT_DIR || 'docs' }}
           instructions_file: .github/codewiki-instructions.md

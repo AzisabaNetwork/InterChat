@@ -26,9 +26,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: acrylic-style/codewiki@2346c699be164e971e76b27d0f642700fdc9925f
+      - uses: acrylic-style/codewiki@128cc131cc1e0f4a161efa588b2e310514aedde3
         with:
           api_key: ${{ secrets.OPENAI_API_KEY }}
+          model: gpt-6.2-sol
           github_token: ${{ github.token }}
           output_dir: ${{ inputs.output_dir || vars.CODEWIKI_OUTPUT_DIR || 'docs' }}
           instructions_file: .github/codewiki-instructions.md

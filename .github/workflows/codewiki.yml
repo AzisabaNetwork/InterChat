@@ -1,0 +1,34 @@
+name: CodeWiki
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      output_dir:
+        description: Documentation directory relative to the repository root
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: codewiki-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update-docs:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && github.event.deleted != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: acrylic-style/codewiki@2346c699be164e971e76b27d0f642700fdc9925f
+        with:
+          api_key: ${{ secrets.OPENAI_API_KEY }}
+          github_token: ${{ github.token }}
+          output_dir: ${{ inputs.output_dir || vars.CODEWIKI_OUTPUT_DIR || 'docs' }}
+          instructions_file: .github/codewiki-instructions.md
